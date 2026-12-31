@@ -1,0 +1,391 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA AI — Local Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            nova: {
+              purple: '#8b5cf6',
+              blue: '#3b82f6',
+              indigo: '#6366f1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Animated Ambient Background */
+    .bg-aurora {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      transition: background-color 0.3s ease;
+    }
+    .dark .bg-aurora {
+      background: #070812;
+    }
+    .bg-aurora {
+      background: #f4f6fb;
+    }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.35;
+      animation: floatBlob 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .blob-1 {
+      width: 45vw;
+      height: 45vw;
+      max-width: 560px;
+      max-height: 560px;
+      top: -12%;
+      left: -8%;
+      background: radial-gradient(circle, #8b5cf6, transparent 70%);
+    }
+    .blob-2 {
+      width: 40vw;
+      height: 40vw;
+      max-width: 500px;
+      max-height: 500px;
+      bottom: -14%;
+      right: -8%;
+      background: radial-gradient(circle, #3b82f6, transparent 70%);
+      animation-delay: -6s;
+    }
+    .blob-3 {
+      width: 30vw;
+      height: 30vw;
+      max-width: 380px;
+      max-height: 380px;
+      top: 40%;
+      left: 55%;
+      background: radial-gradient(circle, #6366f1, transparent 70%);
+      animation-delay: -11s;
+      opacity: 0.22;
+    }
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.12); }
+    }
+
+    /* Glassmorphism Utilities */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .dark .glass-panel {
+      background: rgba(15, 17, 32, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .dark .glass-card {
+      background: rgba(24, 27, 48, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(139, 92, 246, 0.6);
+    }
+
+    /* Message Entrance Animation */
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-animate {
+      animation: msgIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Typing Dots Animation */
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      animation: typingBounce 1.3s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* Range Slider Styling */
+    input[type="range"].nova-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.25);
+      outline: none;
+    }
+    input[type="range"].nova-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.55);
+      border: 2px solid #ffffff;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].nova-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Speaking Pulse */
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(139, 92, 246, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+    }
+    .speaking-pulse {
+      animation: pulseRing 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- Ambient Aurora Background -->
+  <div class="bg-aurora">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main App Shell -->
+  <div class="relative flex h-full w-full max-w-[1600px] mx-auto p-0 sm:p-3 md:p-4 gap-3">
+
+    <!-- Desktop / Collapsible Mobile Sidebar -->
+    <aside id="sidebar" class="fixed sm:static inset-y-0 left-0 z-40 w-72 transform -translate-x-full sm:translate-x-0 transition-transform duration-300 ease-in-out glass-panel sm:rounded-3xl flex flex-col p-4 shrink-0 shadow-2xl sm:shadow-none">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-nova-purple to-nova-blue flex items-center justify-center shadow-lg shadow-purple-500/30">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg tracking-tight bg-gradient-to-r from-nova-purple to-nova-blue bg-clip-text text-transparent">NOVA AI</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Local Rule-Based Assistant</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="sm:hidden p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-white/10 transition" aria-label="Close sidebar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Quick Action: Clear / New Chat -->
+      <button id="sidebarClearBtn" class="w-full py-2.5 px-4 mb-5 rounded-2xl bg-gradient-to-r from-nova-purple to-nova-blue text-white font-medium text-sm flex items-center justify-center gap-2 shadow-lg shadow-purple-500/25 hover:opacity-95 active:scale-[0.98] transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        New Chat / Clear
+      </button>
+
+      <!-- Active Voice Card -->
+      <div class="glass-card rounded-2xl p-3.5 mb-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Active Voice</span>
+          <span id="sidebarVoiceBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-300 font-medium">Alexander</span>
+        </div>
+        <p id="sidebarVoiceDesc" class="text-xs text-slate-500 dark:text-slate-400 mb-3">Boy • Balanced & Clear</p>
+        <div class="flex gap-2">
+          <button id="sidebarTestVoiceBtn" class="flex-1 py-1.5 px-3 rounded-xl text-xs font-medium bg-slate-200/70 dark:bg-white/10 hover:bg-purple-500/20 dark:hover:bg-purple-500/25 transition cursor-pointer">
+            Test Voice
+          </button>
+          <button id="sidebarSettingsBtn" class="flex-1 py-1.5 px-3 rounded-xl text-xs font-medium bg-slate-200/70 dark:bg-white/10 hover:bg-blue-500/20 dark:hover:bg-blue-500/25 transition cursor-pointer">
+            Configure
+          </button>
+        </div>
+      </div>
+
+      <!-- Suggested Prompts -->
+      <div class="flex-1 overflow-y-auto pr-1">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5 px-1">Try Asking</p>
+        <div class="flex flex-col gap-2">
+          <button class="prompt-chip text-left text-xs p-2.5 rounded-xl glass-card hover:border-purple-500/50 hover:bg-purple-500/10 transition cursor-pointer" data-prompt="What can you do?">
+            What can you do?
+          </button>
+          <button class="prompt-chip text-left text-xs p-2.5 rounded-xl glass-card hover:border-purple-500/50 hover:bg-purple-500/10 transition cursor-pointer" data-prompt="Tell me a joke">
+            Tell me a joke
+          </button>
+          <button class="prompt-chip text-left text-xs p-2.5 rounded-xl glass-card hover:border-purple-500/50 hover:bg-purple-500/10 transition cursor-pointer" data-prompt="Calculate 48 * 25 + 120">
+            Calculate 48 * 25 + 120
+          </button>
+          <button class="prompt-chip text-left text-xs p-2.5 rounded-xl glass-card hover:border-purple-500/50 hover:bg-purple-500/10 transition cursor-pointer" data-prompt="Give me a productivity tip">
+            Give me a productivity tip
+          </button>
+          <button class="prompt-chip text-left text-xs p-2.5 rounded-xl glass-card hover:border-purple-500/50 hover:bg-purple-500/10 transition cursor-pointer" data-prompt="Explain HTML, CSS, and JS basics">
+            Coding basics overview
+          </button>
+          <button class="prompt-chip text-left text-xs p-2.5 rounded-xl glass-card hover:border-purple-500/50 hover:bg-purple-500/10 transition cursor-pointer" data-prompt="Are you a real AI?">
+            Are you a real AI?
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Sidebar Info -->
+      <div class="mt-4 pt-3 border-t border-slate-300/40 dark:border-white/10 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Offline Ready
+        </span>
+        <span id="sidebarThemeLabel">Dark Mode</span>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 hidden sm:hidden"></div>
+
+    <!-- Main Chat Container -->
+    <main class="flex-1 glass-panel sm:rounded-3xl flex flex-col overflow-hidden relative">
+
+      <!-- Top Header -->
+      <header class="h-16 px-4 sm:px-6 flex items-center justify-between border-b border-slate-300/40 dark:border-white/10 shrink-0">
+        <div class="flex items-center gap-3">
+          <button id="openSidebarBtn" class="sm:hidden p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-white/10 transition" aria-label="Open menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-nova-purple to-nova-blue flex items-center justify-center sm:hidden">
+              <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+            </div>
+            <div>
+              <h2 class="font-semibold text-sm sm:text-base leading-tight">NOVA AI Chat</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Local Engine • No API Required</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-2">
+          <!-- Global Stop Speaking Button (Visible when speaking) -->
+          <button id="globalStopSpeakBtn" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-medium hover:bg-rose-500/25 transition speaking-pulse cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            <span class="hidden xs:inline">Stop</span> Speaking
+          </button>
+
+          <!-- Clear Chat -->
+          <button id="headerClearBtn" title="Clear Chat" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition cursor-pointer" aria-label="Clear chat">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+
+          <!-- Theme Quick Toggle -->
+          <button id="headerThemeBtn" title="Toggle Dark/Light Mode" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition cursor-pointer" aria-label="Toggle theme">
+            <svg id="themeIconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg id="themeIconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+
+          <!-- Open Settings -->
+          <button id="openSettingsBtn" title="Settings" class="p-2 rounded-xl bg-gradient-to-r from-nova-purple/15 to-nova-blue/15 hover:from-nova-purple/25 hover:to-nova-blue/25 border border-purple-500/25 text-purple-600 dark:text-purple-300 transition cursor-pointer" aria-label="Open settings">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- TTS Unsupported Warning Banner (shown only if unsupported) -->
+      <div id="ttsWarningBanner" class="hidden mx-4 mt-3 px-4 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        <span>Speech synthesis (Text-to-Speech) is not supported in this browser.</span>
+      </div>
+
+      <!-- Messages Feed -->
+      <section id="chatMessages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5 scroll-smooth">
+        <!-- Populated dynamically via JS -->
+      </section>
+
+      <!-- Input Composer -->
+      <div class="p-3 sm:p-4 border-t border-slate-300/40 dark:border-white/10 shrink-0">
+        <form id="chatForm" class="max-w-4xl mx-auto flex items-end gap-2 glass-card rounded-3xl p-2 pl-4 focus-within:border-purple-500/60 focus-within:ring-2 focus-within:ring-purple-500/20 transition">
+          <textarea
+            id="messageInput"
+            rows="1"
+            placeholder="Message NOVA AI... (type 'help' for commands)"
+            class="flex-1 bg-transparent resize-none outline-none text-sm sm:text-[15px] py-2 max-h-36 placeholder:text-slate-400 dark:placeholder:text-slate-500 leading-relaxed"
+          ></textarea>
+          <button
+            type="submit"
+            id="sendBtn"
+            class="p-2.5 rounded-2xl bg-gradient-to-r from-nova-purple to-nova-blue text-white shadow-lg shadow-purple-500/30 hover:opacity-95 active:scale-95 transition shrink-0 cursor-pointer disabled:opacity-40"
+            aria-label="Send message"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+            </svg>
+          </button>
+        </form>
+        <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2">
+          NOVA AI runs 100% locally in your browser using rule-based logic — no API key or external service.
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Slide-Over Drawer -->
+  <div id="settingsBackdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="settingsDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-sm glass-panel p-6 flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out shadow-2xl overflow-y-auto">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-300/40 dark:border-white/10">
+      <div>
+        <h3 class="text-lg font-bold">Settings</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Customize NOVA AI appearance & voice</p>
+      </div>
+      <button id="closeSettingsBtn" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-white/10 transition cursor-pointer" aria-label="Close settings">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 py-5 space-y-6">
+
+      <!-- Theme Mode -->
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Appearance</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="themeDarkBtn" class="py-2.5 px-3 rounded-2xl text-sm font-medium border transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="cur
