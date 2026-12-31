@@ -1,0 +1,431 @@
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            Dark Mode
+          </button>
+          <button id="themeLightBtn" class="py-2.5 px-3 rounded-2xl text-sm font-medium border transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            Light Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- Voice Selection -->
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">AI Voice Selection</label>
+        <div class="space-y-2" id="voiceOptions">
+          <button data-voice="alexander" class="voice-option w-full p-3 rounded-2xl border text-left transition flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="font-semibold text-sm">Alexander (Boy)</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Balanced & Clear</div>
+            </div>
+            <span class="voice-check w-5 h-5 rounded-full border-2 flex items-center justify-center"></span>
+          </button>
+          <button data-voice="aiven" class="voice-option w-full p-3 rounded-2xl border text-left transition flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="font-semibold text-sm">Aiven (Girl)</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Bright & Friendly</div>
+            </div>
+            <span class="voice-check w-5 h-5 rounded-full border-2 flex items-center justify-center"></span>
+          </button>
+          <button data-voice="xyven" class="voice-option w-full p-3 rounded-2xl border text-left transition flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="font-semibold text-sm">Xyven (Boy)</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Deep & Calm</div>
+            </div>
+            <span class="voice-check w-5 h-5 rounded-full border-2 flex items-center justify-center"></span>
+          </button>
+        </div>
+        <p id="detectedVoiceInfo" class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Detecting browser voices...</p>
+      </div>
+
+      <!-- Speech Rate -->
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <label for="rateSlider" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Speech Rate</label>
+          <span id="rateValue" class="text-xs font-semibold text-purple-600 dark:text-purple-300">1.0x</span>
+        </div>
+        <input id="rateSlider" type="range" min="0.5" max="2" step="0.1" value="1" class="nova-slider w-full" />
+      </div>
+
+      <!-- Speech Pitch -->
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <label for="pitchSlider" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Speech Pitch</label>
+          <span id="pitchValue" class="text-xs font-semibold text-purple-600 dark:text-purple-300">1.0</span>
+        </div>
+        <input id="pitchSlider" type="range" min="0.5" max="2" step="0.1" value="1" class="nova-slider w-full" />
+      </div>
+
+      <!-- Voice Controls -->
+      <div class="flex gap-2">
+        <button id="testVoiceBtn" class="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-nova-purple to-nova-blue text-white text-sm font-medium shadow-md shadow-purple-500/20 hover:opacity-95 transition cursor-pointer">
+          Test Voice
+        </button>
+        <button id="drawerStopSpeakBtn" class="flex-1 py-2.5 px-3 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-sm font-medium hover:bg-rose-500/25 transition cursor-pointer">
+          Stop Speaking
+        </button>
+      </div>
+
+      <!-- Sound Effects Toggle -->
+      <div class="flex items-center justify-between p-3.5 rounded-2xl glass-card">
+        <div>
+          <div class="text-sm font-semibold">Sound Effects</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">Subtle UI chimes on send/receive</div>
+        </div>
+        <button id="sfxToggleBtn" role="switch" aria-checked="true" class="relative w-12 h-7 rounded-full transition-colors cursor-pointer bg-gradient-to-r from-nova-purple to-nova-blue">
+          <span id="sfxToggleThumb" class="absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform translate-x-5"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer Footer Actions -->
+    <div class="pt-4 border-t border-slate-300/40 dark:border-white/10 space-y-2.5">
+      <button id="drawerClearChatBtn" class="w-full py-2.5 rounded-2xl bg-slate-200/80 dark:bg-white/10 hover:bg-slate-300/70 dark:hover:bg-white/15 text-sm font-medium transition cursor-pointer">
+        Clear Chat
+      </button>
+      <button id="resetSettingsBtn" class="w-full py-2.5 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 text-sm font-medium transition cursor-pointer">
+        Reset Settings
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      // ==========================================
+      // 1. State & Default Settings
+      // ==========================================
+      const STORAGE_KEY = 'nova_ai_settings_v1';
+      const DEFAULT_SETTINGS = {
+        theme: 'dark',
+        voice: 'alexander',
+        rate: 1.0,
+        pitch: 1.0,
+        sfx: true,
+      };
+
+      const VOICE_PROFILES = {
+        alexander: {
+          name: 'Alexander',
+          label: 'Alexander (Boy)',
+          desc: 'Boy • Balanced & Clear',
+          gender: 'male',
+          pitchOffset: 0.0,
+          rateOffset: 0.0,
+        },
+        aiven: {
+          name: 'Aiven',
+          label: 'Aiven (Girl)',
+          desc: 'Girl • Bright & Friendly',
+          gender: 'female',
+          pitchOffset: 0.15,
+          rateOffset: 0.05,
+        },
+        xyven: {
+          name: 'Xyven',
+          label: 'Xyven (Boy)',
+          desc: 'Boy • Deep & Calm',
+          gender: 'male',
+          pitchOffset: -0.22,
+          rateOffset: -0.06,
+        },
+      };
+
+      let settings = loadSettings();
+      let availableVoices = [];
+      let isGenerating = false;
+      const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+
+      // ==========================================
+      // 2. DOM References
+      // ==========================================
+      const el = {
+        html: document.documentElement,
+        chatMessages: document.getElementById('chatMessages'),
+        chatForm: document.getElementById('chatForm'),
+        messageInput: document.getElementById('messageInput'),
+        sendBtn: document.getElementById('sendBtn'),
+        toastContainer: document.getElementById('toastContainer'),
+        ttsWarningBanner: document.getElementById('ttsWarningBanner'),
+        globalStopSpeakBtn: document.getElementById('globalStopSpeakBtn'),
+        // Sidebar
+        sidebar: document.getElementById('sidebar'),
+        sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+        openSidebarBtn: document.getElementById('openSidebarBtn'),
+        closeSidebarBtn: document.getElementById('closeSidebarBtn'),
+        sidebarClearBtn: document.getElementById('sidebarClearBtn'),
+        sidebarVoiceBadge: document.getElementById('sidebarVoiceBadge'),
+        sidebarVoiceDesc: document.getElementById('sidebarVoiceDesc'),
+        sidebarTestVoiceBtn: document.getElementById('sidebarTestVoiceBtn'),
+        sidebarSettingsBtn: document.getElementById('sidebarSettingsBtn'),
+        sidebarThemeLabel: document.getElementById('sidebarThemeLabel'),
+        // Header
+        headerClearBtn: document.getElementById('headerClearBtn'),
+        headerThemeBtn: document.getElementById('headerThemeBtn'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        // Settings Drawer
+        settingsDrawer: document.getElementById('settingsDrawer'),
+        settingsBackdrop: document.getElementById('settingsBackdrop'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        themeDarkBtn: document.getElementById('themeDarkBtn'),
+        themeLightBtn: document.getElementById('themeLightBtn'),
+        voiceOptions: document.querySelectorAll('.voice-option'),
+        detectedVoiceInfo: document.getElementById('detectedVoiceInfo'),
+        rateSlider: document.getElementById('rateSlider'),
+        rateValue: document.getElementById('rateValue'),
+        pitchSlider: document.getElementById('pitchSlider'),
+        pitchValue: document.getElementById('pitchValue'),
+        testVoiceBtn: document.getElementById('testVoiceBtn'),
+        drawerStopSpeakBtn: document.getElementById('drawerStopSpeakBtn'),
+        sfxToggleBtn: document.getElementById('sfxToggleBtn'),
+        sfxToggleThumb: document.getElementById('sfxToggleThumb'),
+        drawerClearChatBtn: document.getElementById('drawerClearChatBtn'),
+        resetSettingsBtn: document.getElementById('resetSettingsBtn'),
+      };
+
+      // ==========================================
+      // 3. Persistence & UI Sync
+      // ==========================================
+      function loadSettings() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return saved ? { ...DEFAULT_SETTINGS, ...saved } : { ...DEFAULT_SETTINGS };
+        } catch {
+          return { ...DEFAULT_SETTINGS };
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        } catch {
+          // Ignore storage quota / privacy mode errors
+        }
+      }
+
+      function applySettingsUI() {
+        // Theme
+        const isDark = settings.theme === 'dark';
+        el.html.classList.toggle('dark', isDark);
+        el.sidebarThemeLabel.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+
+        const activeBtnClasses = ['border-purple-500', 'bg-purple-500/15', 'text-purple-600', 'dark:text-purple-300'];
+        const inactiveBtnClasses = ['border-slate-300/60', 'dark:border-white/10', 'hover:bg-slate-200/50', 'dark:hover:bg-white/5'];
+
+        el.themeDarkBtn.classList.remove(...activeBtnClasses, ...inactiveBtnClasses);
+        el.themeLightBtn.classList.remove(...activeBtnClasses, ...inactiveBtnClasses);
+        if (isDark) {
+          el.themeDarkBtn.classList.add(...activeBtnClasses);
+          el.themeLightBtn.classList.add(...inactiveBtnClasses);
+        } else {
+          el.themeLightBtn.classList.add(...activeBtnClasses);
+          el.themeDarkBtn.classList.add(...inactiveBtnClasses);
+        }
+
+        // Voice Selection
+        const profile = VOICE_PROFILES[settings.voice] || VOICE_PROFILES.alexander;
+        el.sidebarVoiceBadge.textContent = profile.name;
+        el.sidebarVoiceDesc.textContent = profile.desc;
+
+        el.voiceOptions.forEach((btn) => {
+          const isSelected = btn.dataset.voice === settings.voice;
+          const check = btn.querySelector('.voice-check');
+          btn.classList.toggle('border-purple-500', isSelected);
+          btn.classList.toggle('bg-purple-500/15', isSelected);
+          btn.classList.toggle('border-slate-300/60', !isSelected);
+          btn.classList.toggle('dark:border-white/10', !isSelected);
+          check.classList.toggle('border-purple-500', isSelected);
+          check.classList.toggle('bg-purple-500', isSelected);
+          check.classList.toggle('border-slate-400', !isSelected);
+          check.innerHTML = isSelected
+            ? '<span class="w-2 h-2 rounded-full bg-white"></span>'
+            : '';
+        });
+
+        // Rate & Pitch Sliders
+        el.rateSlider.value = settings.rate;
+        el.rateValue.textContent = `${Number(settings.rate).toFixed(1)}x`;
+        el.pitchSlider.value = settings.pitch;
+        el.pitchValue.textContent = Number(settings.pitch).toFixed(1);
+
+        // SFX Toggle
+        el.sfxToggleBtn.setAttribute('aria-checked', String(settings.sfx));
+        if (settings.sfx) {
+          el.sfxToggleBtn.className = 'relative w-12 h-7 rounded-full transition-colors cursor-pointer bg-gradient-to-r from-nova-purple to-nova-blue';
+          el.sfxToggleThumb.classList.add('translate-x-5');
+        } else {
+          el.sfxToggleBtn.className = 'relative w-12 h-7 rounded-full transition-colors cursor-pointer bg-slate-300 dark:bg-slate-600';
+          el.sfxToggleThumb.classList.remove('translate-x-5');
+        }
+
+        updateDetectedVoiceLabel();
+      }
+
+      // ==========================================
+      // 4. Web Audio API Sound Effects
+      // ==========================================
+      function playSound(type) {
+        if (!settings.sfx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        try {
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          const now = ctx.currentTime;
+          if (type === 'send') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.start(now);
+            osc.stop(now + 0.12);
+          } else if (type === 'receive') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.1);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          } else if (type === 'click') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, now);
+            gain.gain.setValueAtTime(0.03, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.start(now);
+            osc.stop(now + 0.05);
+          }
+        } catch {
+          // Audio blocked by browser policy
+        }
+      }
+
+      // ==========================================
+      // 5. Web Speech API (Text-to-Speech)
+      // ==========================================
+      function loadVoices() {
+        if (!synth) {
+          el.ttsWarningBanner.classList.remove('hidden');
+          el.detectedVoiceInfo.textContent = 'Speech synthesis is not supported in this browser.';
+          return;
+        }
+        availableVoices = synth.getVoices();
+        updateDetectedVoiceLabel();
+      }
+
+      function pickBrowserVoice(profileKey) {
+        if (!availableVoices.length) return null;
+        const english = availableVoices.filter((v) => v.lang.toLowerCase().startsWith('en'));
+        const pool = english.length ? english : availableVoices;
+
+        const femaleHints = ['female', 'samantha', 'zira', 'victoria', 'aria', 'jenny', 'eva', 'karen', 'moira', 'tessa', 'fiona', 'google us english', 'google uk english female'];
+        const maleHints = ['male', 'david', 'mark', 'daniel', 'alex', 'fred', 'george', 'guy', 'ryan', 'christopher', 'google uk english male'];
+
+        const matchesHint = (voice, hints) => hints.some((h) => voice.name.toLowerCase().includes(h));
+
+        if (profileKey === 'aiven') {
+          return pool.find((v) => matchesHint(v, femaleHints)) || pool[1] || pool[0];
+        }
+        if (profileKey === 'xyven') {
+          const males = pool.filter((v) => matchesHint(v, maleHints));
+          return males[1] || males[0] || pool[pool.length - 1] || pool[0];
+        }
+        // Alexander (default boy)
+        return pool.find((v) => matchesHint(v, maleHints)) || pool[0];
+      }
+
+      function updateDetectedVoiceLabel() {
+        if (!synth) return;
+        if (!availableVoices.length) {
+          el.detectedVoiceInfo.textContent = 'Waiting for browser voices to load...';
+          return;
+        }
+        const matched = pickBrowserVoice(settings.voice);
+        const profile = VOICE_PROFILES[settings.voice];
+        el.detectedVoiceInfo.textContent = matched
+          ? `Using: ${matched.name} (${matched.lang}) tuned for ${profile.name}`
+          : `${availableVoices.length} browser voice(s) detected.`;
+      }
+
+      function setSpeakingUI(isSpeaking) {
+        el.globalStopSpeakBtn.classList.toggle('hidden', !isSpeaking);
+        el.globalStopSpeakBtn.classList.toggle('inline-flex', isSpeaking);
+      }
+
+      function stopSpeaking() {
+        if (!synth) return;
+        synth.cancel();
+        setSpeakingUI(false);
+      }
+
+      function speakText(text) {
+        if (!synth) {
+          showToast('Speech synthesis is not supported in this browser.', 'error');
+          return;
+        }
+        stopSpeaking();
+
+        // Strip simple markdown/extra whitespace
+        const cleanText = text.replace(/[`*_#>-]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!cleanText) return;
+
+        const profile = VOICE_PROFILES[settings.voice] || VOICE_PROFILES.alexander;
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        const voice = pickBrowserVoice(settings.voice);
+        if (voice) utterance.voice = voice;
+
+        const rate = Math.min(2, Math.max(0.5, Number(settings.rate) + profile.rateOffset));
+        const pitch = Math.min(2, Math.max(0.5, Number(settings.pitch) + profile.pitchOffset));
+        utterance.rate = rate;
+        utterance.pitch = pitch;
+
+        utterance.onstart = () => setSpeakingUI(true);
+        utterance.onend = () => setSpeakingUI(false);
+        utterance.onerror = () => setSpeakingUI(false);
+
+        synth.speak(utterance);
+      }
+
+      if (synth) {
+        loadVoices();
+        if (typeof synth.onvoiceschanged !== 'undefined') {
+          synth.onvoiceschanged = loadVoices;
+        }
+      } else {
+        el.ttsWarningBanner.classList.remove('hidden');
+        el.detectedVoiceInfo.textContent = 'Speech synthesis is not supported in this browser.';
+      }
+
+      // ==========================================
+      // 6. Local Rule-Based Chatbot Engine
+      // ==========================================
+      const JOKES = [
+        'Why do programmers prefer dark mode? Because light attracts bugs!',
+        'Why did the JavaScript developer wear glasses? Because they could not C#.',
+        'There are only 10 kinds of people in this world: those who understand binary and those who don’t.',
+        'A SQL query walks into a bar, walks up to two tables, and asks: "Can I join you?"',
+      ];
+
+      const TIPS = [
+        'Try the **Pomodoro Technique**: 25 minutes of focused work followed by a 5-minute break.',
+        'Write down your top **3 priorities** before checking messages or email.',
+        'Break big tasks into tiny 10-minute steps to beat procrastination.',
+        'Mute non-essential notifications while doing deep creative or coding work.',
+      ];
+
+      function randomItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function tryCalculate(input) {
+        const cleaned = input
+          .toLowerCase()
+          .replace(/calculate|what is|what's|compute|solve|=|\?/g, '')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .trim();
+
+        if (!cleaned || !/^[0-9+\-*/().\s]+$/.test(cleaned) || !/[+\-*
